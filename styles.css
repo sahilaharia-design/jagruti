@@ -483,7 +483,7 @@ h2.sh.dark{color:var(--navy)}
 /* ═══ APPLICATIONS ═══ */
 #applications{background:var(--navy-2)}
 .app-intro{max-width:680px;margin-bottom:48px}
-.app-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 .app-card{
   --tiltX:0deg;--tiltY:0deg;
   background:var(--navy-3);overflow:hidden;
