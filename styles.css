@@ -1372,3 +1372,24 @@ html.has-custom-cursor,html.has-custom-cursor a,html.has-custom-cursor button{cu
   .cx-cursor,.cx-ring,.cx-spotlight,.cx-grain{display:none!important}
   html.has-custom-cursor,html.has-custom-cursor a,html.has-custom-cursor button{cursor:auto}
 }
+
+/* ═══ SITE-WIDE ACCESSIBILITY & POLISH ═══ */
+html{scroll-padding-top:84px}
+::selection{background:rgba(59,143,216,.35);color:inherit}
+.skip-link{
+  position:fixed;top:10px;left:10px;z-index:100000;
+  padding:10px 16px;border-radius:6px;background:var(--blue);color:#fff;
+  font-weight:700;font-size:14px;letter-spacing:.02em;
+  transform:translateY(-200%);transition:transform .2s;
+}
+.skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--blue-lt);outline-offset:3px;border-radius:3px;
+}
+[tabindex="-1"]:focus{outline:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skip-link{transition:none}}
+
+/* Reading-progress hairline under the fixed nav (injected by site-effects.js) */
+.cx-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:1250;pointer-events:none;background:transparent}
+.cx-progress-bar{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,var(--blue),var(--blue-lt));will-change:transform}
+@media(prefers-reduced-motion:reduce){.cx-progress{display:none}}

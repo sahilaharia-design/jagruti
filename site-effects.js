@@ -194,3 +194,43 @@
     init();
   }
 })();
+
+/**
+ * Reading-progress hairline — a 2px brand-blue line at the very top of the
+ * viewport that fills as the page is scrolled. Transform-only, rAF-throttled,
+ * passive listener; skipped for prefers-reduced-motion. Purely decorative
+ * (aria-hidden), so nothing depends on it.
+ */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  function init() {
+    var wrap = document.createElement('div');
+    wrap.className = 'cx-progress';
+    wrap.setAttribute('aria-hidden', 'true');
+    var bar = document.createElement('div');
+    bar.className = 'cx-progress-bar';
+    wrap.appendChild(bar);
+    document.body.appendChild(wrap);
+
+    var ticking = false;
+    function update() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, {passive: true});
+    window.addEventListener('resize', update, {passive: true});
+    update();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
