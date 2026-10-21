@@ -24,7 +24,7 @@ section[id]{scroll-margin-top:84px}
 @media(max-width:1100px){section[id]{scroll-margin-top:72px}}
 @media(max-width:768px){section[id]{scroll-margin-top:60px}}
 body{font-family:var(--fb);background:var(--white);color:var(--ink);overflow-x:hidden;line-height:1.6}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;width:auto;height:auto}
 a{text-decoration:none;color:inherit}
 button{cursor:pointer;font-family:var(--fb);border:none;background:none}
 ::-webkit-scrollbar{width:3px}
@@ -1393,3 +1393,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .cx-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:1250;pointer-events:none;background:transparent}
 .cx-progress-bar{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,var(--blue),var(--blue-lt));will-change:transform}
 @media(prefers-reduced-motion:reduce){.cx-progress{display:none}}
+
+/* Logos keep their aspect ratio inside flex rows on narrow screens */
+.nav-logo img,.mob-header img,.footer-logo img{flex-shrink:0;width:auto;max-width:none}
+
+/* Touch targets: 44px minimum for small controls on touch screens */
+@media (max-width:768px){
+  footer a[href$="privacy-policy.html"],footer a[href$="terms-and-conditions.html"]{display:inline-block;padding:14px 6px;margin:-14px -6px}
+  .jc-head-x{min-width:44px;min-height:44px}
+  .jc-rst,.jc-hum{min-height:44px}
+}
