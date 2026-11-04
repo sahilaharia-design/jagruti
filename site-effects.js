@@ -234,3 +234,127 @@
     init();
   }
 })();
+
+/**
+ * FX2 — aurora hero, cursor-follow card glow,
+ * product-image parallax, mask-reveal section headlines, section dot rail,
+ * back-to-top. All DOM is injected here; pages need no markup changes.
+ * Reduced-motion visitors get only the rail and back-to-top.
+ */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var LANG = (document.documentElement.lang || 'en').slice(0, 2);
+  var TOP = { en: 'Back to top', ru: 'Наверх', hi: 'ऊपर जाएँ', gu: 'ઉપર જાઓ' };
+
+  function aurora() {
+    var hero = document.getElementById('home');
+    if (reduce || !hero) return;
+    var a = document.createElement('div');
+    a.className = 'fx-aurora';
+    a.setAttribute('aria-hidden', 'true');
+    a.innerHTML = '<i></i><i></i>';
+    hero.insertBefore(a, hero.firstChild);
+  }
+
+  function glow() {
+    if (reduce || !fine) return;
+    document.querySelectorAll('.pcard, .cs, .app-card, .oem-cap, .mfg-card, .plate-card').forEach(function (el) {
+      var g = document.createElement('span');
+      g.className = 'fx-glow';
+      g.setAttribute('aria-hidden', 'true');
+      el.appendChild(g);
+      el.addEventListener('mousemove', function (e) {
+        var r = el.getBoundingClientRect();
+        g.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+        g.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  function reveal() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var hs = document.querySelectorAll('h2.sh');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('fx-in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.2 });
+    hs.forEach(function (h) {
+      var r = h.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9 && r.bottom > 0) return; // already on screen: leave visible
+      h.classList.add('fx-h2');
+      io.observe(h);
+    });
+    // Safety net: never leave a headline hidden
+    setTimeout(function () { document.querySelectorAll('.fx-h2:not(.fx-in)').forEach(function (h) {
+      var r = h.getBoundingClientRect(); if (r.top < window.innerHeight) h.classList.add('fx-in'); }); }, 4000);
+  }
+
+  function parallax() {
+    if (reduce) return;
+    var imgs = document.querySelectorAll('.pcard-img');
+    if (!imgs.length) return;
+    var t = false;
+    function upd() {
+      t = false;
+      var vh = window.innerHeight;
+      imgs.forEach(function (im) {
+        var r = im.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        var p = (r.top + r.height / 2) / vh - 0.5; // -0.5..0.5
+        im.style.setProperty('--py', (p * -26).toFixed(1) + 'px');
+      });
+    }
+    window.addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
+  function rail() {
+    var secs = Array.prototype.slice.call(document.querySelectorAll('section[id]')).filter(function (s) { return s.querySelector('h2'); });
+    if (secs.length < 4) return;
+    var nav = document.createElement('div');
+    nav.className = 'fx-rail';
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', 'Page sections');
+    var links = secs.map(function (s) {
+      var a = document.createElement('a');
+      a.href = '#' + s.id;
+      var label = s.querySelector('h2').textContent.replace(/\s+/g, ' ').trim();
+      if (label.length > 34) label = label.slice(0, 32) + '…';
+      a.setAttribute('aria-label', label);
+      a.innerHTML = '<b>' + label.replace(/</g, '&lt;') + '</b>';
+      nav.appendChild(a);
+      return a;
+    });
+    document.body.appendChild(nav);
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) {
+          var i = secs.indexOf(e.target);
+          links.forEach(function (l, j) { l.classList.toggle('on', i === j); });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  function topBtn() {
+    var b = document.createElement('button');
+    b.className = 'fx-top';
+    b.type = 'button';
+    b.setAttribute('aria-label', TOP[LANG] || TOP.en);
+    b.textContent = '↑';
+    b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+    document.body.appendChild(b);
+    var t = false;
+    window.addEventListener('scroll', function () {
+      if (t) return; t = true;
+      requestAnimationFrame(function () { t = false; b.classList.toggle('on', window.scrollY > 900); });
+    }, { passive: true });
+  }
+
+  function init() { aurora(); glow(); reveal(); parallax(); rail(); topBtn(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
