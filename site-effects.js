@@ -358,3 +358,59 @@
   function init() { aurora(); glow(); reveal(); parallax(); rail(); topBtn(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/**
+ * Product photo viewer — click or press Enter on a product close-up to see it
+ * large. Applies to Multi-Kadai photos and induction pattern close-ups.
+ */
+(function () {
+  var SELECTOR = '#multi-kadai-components img, #induction .plate-card img';
+  var CLOSE = { en: 'Close', ru: 'Закрыть', hi: 'बंद करें', gu: 'બંધ કરો' };
+
+  function open(src) {
+    var box = document.createElement('div');
+    box.className = 'fx-lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', src.alt);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '×';
+    btn.setAttribute('aria-label', CLOSE[(document.documentElement.lang || 'en').slice(0, 2)] || CLOSE.en);
+    var img = document.createElement('img');
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt;
+    var cap = document.createElement('p');
+    cap.textContent = src.alt;
+    box.appendChild(btn); box.appendChild(img); box.appendChild(cap);
+    document.body.appendChild(box);
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    btn.focus();
+    function close() {
+      document.removeEventListener('keydown', key);
+      document.body.style.overflow = prevOverflow;
+      box.remove();
+      src.focus({ preventScroll: true });
+    }
+    function key(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') { e.preventDefault(); btn.focus(); } // only one control inside
+    }
+    document.addEventListener('keydown', key);
+    box.addEventListener('click', function (e) { if (e.target !== img) close(); });
+  }
+
+  function init() {
+    document.querySelectorAll(SELECTOR).forEach(function (im) {
+      im.classList.add('fx-zoom');
+      im.setAttribute('tabindex', '0');
+      im.setAttribute('role', 'button');
+      im.addEventListener('click', function () { open(im); });
+      im.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(im); }
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
